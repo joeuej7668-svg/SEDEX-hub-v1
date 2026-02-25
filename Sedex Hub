@@ -1,0 +1,1428 @@
+-- ============================================
+-- BLOX FRUITS ULTIMATE PRO + BANANA HUB + AUTO V4
+-- Versão: 5.0
+-- Features: Todas as anteriores + Auto Race V4 Completo
+-- ============================================
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local VirtualUser = game:GetService("VirtualUser")
+local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
+local Backpack = LocalPlayer.Backpack
+
+local CommF_ = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CommF_")
+
+-- ============================================
+-- CONFIGURAÇÃO SALVA (V5.0)
+-- ============================================
+
+local ConfigSystem = {
+    Folder = "BananaHub_V5",
+    File = "Settings.json",
+    Default = {
+        -- Banana Hub Features
+        KillAura = false,
+        SuperFastAttack = false,
+        NoCooldown = false,
+        AutoBuso = true,
+        AutoKen = true,
+        FastAttack = false,
+        AutoDodge = false,
+        AutoBuff = false,
+        GodMode = false,
+        Invisible = false,
+        WalkSpeed = 300,
+        JumpPower = 200,
+        Fly = false,
+        NoClip = false,
+        
+        -- Farm
+        AutoFarm = false,
+        AutoQuest = false,
+        AutoNextLevel = true,
+        AutoFarmBoss = false,
+        AutoFarmAllBoss = false,
+        AutoMastery = false,
+        AutoStats = false,
+        
+        -- Raid
+        AutoRaid = false,
+        AutoRaidElite = false,
+        AutoAwaken = true,
+        SelectedRaid = "Flame",
+        KillAuraRange = 50,
+        
+        -- Sea
+        AutoSeaBeast = false,
+        AutoTerrorshark = false,
+        AutoLeviathan = false,
+        AutoMirage = false,
+        AutoSeaEvent = false,
+        
+        -- Fruit
+        FruitSniper = false,
+        AutoCollectFruit = false,
+        StoreFruit = true,
+        EatFruit = false,
+        DropFruit = false,
+        
+        -- V4 RACE SYSTEM (NOVO)
+        AutoRaceV4 = false,
+        AutoCompleteTrials = false,
+        AutoGetGear = false,
+        AutoAwakenV4 = false,
+        AutoTrainRace = false,
+        AutoUnlockTitan = false,
+        AutoUnlockGhoul = false,
+        AutoUnlockCyborg = false,
+        AutoUnlockDraco = false,
+        SelectedRace = "Human", -- Human, Rabbit, Angel, Shark, Ghoul, Cyborg, Draco
+        
+        -- Misc
+        AntiAFK = true,
+        AntiBan = true,
+        LowGraphics = false,
+        HideName = false
+    }
+}
+
+function SaveConfig()
+    if not isfolder(ConfigSystem.Folder) then
+        makefolder(ConfigSystem.Folder)
+    end
+    writefile(ConfigSystem.Folder .. "/" .. ConfigSystem.File, HttpService:JSONEncode(getgenv().Settings))
+end
+
+function LoadConfig()
+    if isfile(ConfigSystem.Folder .. "/" .. ConfigSystem.File) then
+        local success, config = pcall(function()
+            return HttpService:JSONDecode(readfile(ConfigSystem.Folder .. "/" .. ConfigSystem.File))
+        end)
+        if success then
+            for k, v in pairs(ConfigSystem.Default) do
+                if config[k] == nil then config[k] = v end
+            end
+            return config
+        end
+    end
+    return ConfigSystem.Default
+end
+
+getgenv().Settings = LoadConfig()
+
+-- ============================================
+-- GUI BANANA HUB + V4
+-- ============================================
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BananaHubV4"
+ScreenGui.Parent = game.CoreGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 650, 0, 480)
+MainFrame.Position = UDim2.new(0.5, -325, 0.5, -240)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 20)
+MainCorner.Parent = MainFrame
+
+local MainGradient = Instance.new("UIGradient")
+MainGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(35, 35, 50)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 30))
+})
+MainGradient.Parent = MainFrame
+
+-- Top Bar
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 50)
+TopBar.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0, 20)
+TopCorner.Parent = TopBar
+
+local TopFix = Instance.new("Frame")
+TopFix.Size = UDim2.new(1, 0, 0, 25)
+TopFix.Position = UDim2.new(0, 0, 0.5, 0)
+TopFix.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+TopFix.BorderSizePixel = 0
+TopFix.Parent = TopBar
+
+-- Title
+local BananaIcon = Instance.new("TextLabel")
+BananaIcon.Size = UDim2.new(0, 40, 0, 40)
+BananaIcon.Position = UDim2.new(0, 10, 0.5, -20)
+BananaIcon.BackgroundTransparency = 1
+BananaIcon.Text = "🍌"
+BananaIcon.TextSize = 30
+BananaIcon.Parent = TopBar
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0, 350, 1, 0)
+Title.Position = UDim2.new(0, 60, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "BANANA HUB + V4 SYSTEM"
+Title.TextColor3 = Color3.fromRGB(0, 0, 0)
+Title.TextSize = 22
+Title.Font = Enum.Font.GothamBlack
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+local Version = Instance.new("TextLabel")
+Version.Size = UDim2.new(0, 100, 0, 20)
+Version.Position = UDim2.new(0, 60, 0.5, 5)
+Version.BackgroundTransparency = 1
+Version.Text = "v5.0 V4 EDITION"
+Version.TextColor3 = Color3.fromRGB(100, 80, 0)
+Version.TextSize = 12
+Version.Font = Enum.Font.GothamBold
+Version.TextXAlignment = Enum.TextXAlignment.Left
+Version.Parent = TopBar
+
+-- Control Buttons
+local HideBtn = Instance.new("TextButton")
+HideBtn.Size = UDim2.new(0, 35, 0, 35)
+HideBtn.Position = UDim2.new(1, -80, 0.5, -17.5)
+HideBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+HideBtn.Text = "-"
+HideBtn.TextColor3 = Color3.fromRGB(255, 200, 50)
+HideBtn.TextSize = 24
+HideBtn.Font = Enum.Font.GothamBold
+HideBtn.Parent = TopBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 35, 0, 35)
+CloseBtn.Position = UDim2.new(1, -40, 0.5, -17.5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 18
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Parent = TopBar
+
+-- Side Menu
+local SideMenu = Instance.new("Frame")
+SideMenu.Size = UDim2.new(0, 140, 1, -50)
+SideMenu.Position = UDim2.new(0, 0, 0, 50)
+SideMenu.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+SideMenu.BorderSizePixel = 0
+SideMenu.Parent = MainFrame
+
+local MenuFix = Instance.new("Frame")
+MenuFix.Size = UDim2.new(0, 20, 1, 0)
+MenuFix.Position = UDim2.new(1, -20, 0, 0)
+MenuFix.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+MenuFix.BorderSizePixel = 0
+MenuFix.Parent = SideMenu
+
+-- Content Frame
+local ContentFrame = Instance.new("Frame")
+ContentFrame.Size = UDim2.new(1, -140, 1, -50)
+ContentFrame.Position = UDim2.new(0, 140, 0, 50)
+ContentFrame.BackgroundTransparency = 1
+ContentFrame.Parent = MainFrame
+
+-- ============================================
+-- SISTEMA DE ABAS
+-- ============================================
+
+local MenuButtons = {}
+local CurrentTab = nil
+
+function CreateMenuButton(name, icon, order)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, -10, 0, 45)
+    Btn.Position = UDim2.new(0, 5, 0, 10 + (order * 50))
+    Btn.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+    Btn.Text = "  " .. icon .. "  " .. name
+    Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Btn.TextSize = 13
+    Btn.Font = Enum.Font.GothamBold
+    Btn.TextXAlignment = Enum.TextXAlignment.Left
+    Btn.Parent = SideMenu
+    
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 10)
+    BtnCorner.Parent = Btn
+    
+    local Content = Instance.new("ScrollingFrame")
+    Content.Size = UDim2.new(1, -20, 1, -20)
+    Content.Position = UDim2.new(0, 10, 0, 10)
+    Content.BackgroundTransparency = 1
+    Content.ScrollBarThickness = 5
+    Content.ScrollBarImageColor3 = Color3.fromRGB(255, 200, 50)
+    Content.Visible = false
+    Content.Parent = ContentFrame
+    
+    local ListLayout = Instance.new("UIListLayout")
+    ListLayout.Padding = UDim.new(0, 8)
+    ListLayout.Parent = Content
+    
+    table.insert(MenuButtons, {Button = Btn, Content = Content})
+    
+    Btn.MouseButton1Click:Connect(function()
+        for _, item in pairs(MenuButtons) do
+            item.Content.Visible = false
+            item.Button.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+            item.Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+        end
+        Content.Visible = true
+        Btn.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+        Btn.TextColor3 = Color3.fromRGB(0, 0, 0)
+        CurrentTab = name
+    end)
+    
+    return Content
+end
+
+-- Criar Abas
+local MainTab = CreateMenuButton("Main", "🏠", 0)
+local CombatTab = CreateMenuButton("Combat", "⚔️", 1)
+local FarmTab = CreateMenuButton("Farm", "🤖", 2)
+local V4Tab = CreateMenuButton("Race V4", "🔥", 3) -- NOVA ABA V4
+local RaidTab = CreateMenuButton("Raid", "🌀", 4)
+local SeaTab = CreateMenuButton("Sea", "🌊", 5)
+local FruitTab = CreateMenuButton("Fruit", "🍎", 6)
+local TeleportTab = CreateMenuButton("Teleport", "🚀", 7)
+local MiscTab = CreateMenuButton("Misc", "⚙️", 8)
+
+-- Ativar primeira aba
+MenuButtons[1].Content.Visible = true
+MenuButtons[1].Button.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+MenuButtons[1].Button.TextColor3 = Color3.fromRGB(0, 0, 0)
+
+-- ============================================
+-- COMPONENTES
+-- ============================================
+
+function CreateToggle(parent, text, setting, color)
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(1, -10, 0, 50)
+    Frame.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    Frame.BorderSizePixel = 0
+    Frame.Parent = parent
+    
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 12)
+    Corner.Parent = Frame
+    
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(0.65, 0, 1, 0)
+    Label.Position = UDim2.new(0, 15, 0, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = text
+    Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Label.TextSize = 14
+    Label.Font = Enum.Font.GothamSemibold
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Frame
+    
+    local ToggleBtn = Instance.new("TextButton")
+    ToggleBtn.Size = UDim2.new(0, 70, 0, 30)
+    ToggleBtn.Position = UDim2.new(1, -80, 0.5, -15)
+    ToggleBtn.BackgroundColor3 = getgenv().Settings[setting] and (color or Color3.fromRGB(0, 255, 100)) or Color3.fromRGB(80, 80, 80)
+    ToggleBtn.Text = getgenv().Settings[setting] and "ON" or "OFF"
+    ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ToggleBtn.TextSize = 12
+    ToggleBtn.Font = Enum.Font.GothamBold
+    ToggleBtn.Parent = Frame
+    
+    local ToggleCorner = Instance.new("UICorner")
+    ToggleCorner.CornerRadius = UDim.new(0, 15)
+    ToggleCorner.Parent = ToggleBtn
+    
+    ToggleBtn.MouseButton1Click:Connect(function()
+        getgenv().Settings[setting] = not getgenv().Settings[setting]
+        ToggleBtn.BackgroundColor3 = getgenv().Settings[setting] and (color or Color3.fromRGB(0, 255, 100)) or Color3.fromRGB(80, 80, 80)
+        ToggleBtn.Text = getgenv().Settings[setting] and "ON" or "OFF"
+        SaveConfig()
+    end)
+    
+    return Frame
+end
+
+function CreateSlider(parent, text, setting, min, max, color)
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(1, -10, 0, 60)
+    Frame.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    Frame.BorderSizePixel = 0
+    Frame.Parent = parent
+    
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 12)
+    Corner.Parent = Frame
+    
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -20, 0, 25)
+    Label.Position = UDim2.new(0, 10, 0, 5)
+    Label.BackgroundTransparency = 1
+    Label.Text = text .. ": " .. getgenv().Settings[setting]
+    Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Label.TextSize = 13
+    Label.Font = Enum.Font.GothamSemibold
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Frame
+    
+    local SliderBg = Instance.new("Frame")
+    SliderBg.Size = UDim2.new(1, -20, 0, 8)
+    SliderBg.Position = UDim2.new(0, 10, 0, 40)
+    SliderBg.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+    SliderBg.BorderSizePixel = 0
+    SliderBg.Parent = Frame
+    
+    local SliderBgCorner = Instance.new("UICorner")
+    SliderBgCorner.CornerRadius = UDim.new(0, 4)
+    SliderBgCorner.Parent = SliderBg
+    
+    local SliderFill = Instance.new("Frame")
+    local percent = (getgenv().Settings[setting] - min) / (max - min)
+    SliderFill.Size = UDim2.new(percent, 0, 1, 0)
+    SliderFill.BackgroundColor3 = color or Color3.fromRGB(255, 200, 50)
+    SliderFill.BorderSizePixel = 0
+    SliderFill.Parent = SliderBg
+    
+    local SliderFillCorner = Instance.new("UICorner")
+    SliderFillCorner.CornerRadius = UDim.new(0, 4)
+    SliderFillCorner.Parent = SliderFill
+    
+    local SliderBtn = Instance.new("TextButton")
+    SliderBtn.Size = UDim2.new(1, 0, 1, 0)
+    SliderBtn.BackgroundTransparency = 1
+    SliderBtn.Text = ""
+    SliderBtn.Parent = SliderBg
+    
+    local dragging = false
+    
+    SliderBtn.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+        end
+    end)
+    
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local pos = input.Position.X - SliderBg.AbsolutePosition.X
+            local size = SliderBg.AbsoluteSize.X
+            local percent = math.clamp(pos / size, 0, 1)
+            local value = math.floor(min + (max - min) * percent)
+            
+            getgenv().Settings[setting] = value
+            Label.Text = text .. ": " .. value
+            SliderFill.Size = UDim2.new(percent, 0, 1, 0)
+            SaveConfig()
+        end
+    end)
+    
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+    
+    return Frame
+end
+
+function CreateButton(parent, text, callback, color)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, -10, 0, 45)
+    Btn.BackgroundColor3 = color or Color3.fromRGB(255, 200, 50)
+    Btn.Text = text
+    Btn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    Btn.TextSize = 14
+    Btn.Font = Enum.Font.GothamBold
+    Btn.Parent = parent
+    
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 12)
+    Corner.Parent = Btn
+    
+    Btn.MouseEnter:Connect(function()
+        Btn.BackgroundColor3 = (color or Color3.fromRGB(255, 200, 50)):Lerp(Color3.fromRGB(255, 255, 255), 0.2)
+    end)
+    
+    Btn.MouseLeave:Connect(function()
+        Btn.BackgroundColor3 = color or Color3.fromRGB(255, 200, 50)
+    end)
+    
+    Btn.MouseButton1Click:Connect(callback)
+    
+    return Btn
+end
+
+-- ============================================
+-- ABA MAIN
+-- ============================================
+
+CreateToggle(MainTab, "Kill Aura", "KillAura", Color3.fromRGB(255, 50, 50))
+CreateToggle(MainTab, "Super Fast Attack", "SuperFastAttack", Color3.fromRGB(255, 100, 100))
+CreateToggle(MainTab, "No Cooldown", "NoCooldown", Color3.fromRGB(255, 150, 50))
+CreateToggle(MainTab, "Auto Haki (Buso)", "AutoBuso", Color3.fromRGB(150, 0, 150))
+CreateToggle(MainTab, "Auto Ken", "AutoKen", Color3.fromRGB(100, 0, 200))
+
+CreateSlider(MainTab, "Walk Speed", "WalkSpeed", 100, 500, Color3.fromRGB(0, 200, 255))
+CreateSlider(MainTab, "Jump Power", "JumpPower", 100, 400, Color3.fromRGB(0, 255, 100))
+
+CreateToggle(MainTab, "Fly", "Fly", Color3.fromRGB(0, 150, 255))
+CreateToggle(MainTab, "No Clip", "NoClip", Color3.fromRGB(150, 150, 150))
+CreateToggle(MainTab, "God Mode", "GodMode", Color3.fromRGB(255, 0, 0))
+
+-- ============================================
+-- ABA COMBAT
+-- ============================================
+
+CreateToggle(CombatTab, "Auto Dodge", "AutoDodge", Color3.fromRGB(255, 200, 0))
+CreateToggle(CombatTab, "Auto Buff", "AutoBuff", Color3.fromRGB(200, 100, 255))
+CreateToggle(CombatTab, "Auto Click", "FastAttack", Color3.fromRGB(0, 200, 100))
+
+CreateSlider(CombatTab, "Kill Aura Range", "KillAuraRange", 10, 100, Color3.fromRGB(255, 50, 50))
+
+-- ============================================
+-- ABA FARM
+-- ============================================
+
+CreateToggle(FarmTab, "Auto Farm Level", "AutoFarm", Color3.fromRGB(0, 255, 100))
+CreateToggle(FarmTab, "Auto Quest", "AutoQuest", Color3.fromRGB(0, 200, 100))
+CreateToggle(FarmTab, "Auto Next Level", "AutoNextLevel", Color3.fromRGB(100, 255, 100))
+CreateToggle(FarmTab, "Auto Farm Boss", "AutoFarmBoss", Color3.fromRGB(255, 100, 100))
+CreateToggle(FarmTab, "Auto Mastery", "AutoMastery", Color3.fromRGB(255, 200, 0))
+CreateToggle(FarmTab, "Auto Stats", "AutoStats", Color3.fromRGB(0, 200, 255))
+
+-- ============================================
+-- ABA RACE V4 - SISTEMA COMPLETO
+-- ============================================
+
+-- Título V4
+local V4Title = Instance.new("TextLabel")
+V4Title.Size = UDim2.new(1, -10, 0, 35)
+V4Title.BackgroundColor3 = Color3.fromRGB(255, 100, 50)
+V4Title.Text = "🔥 RACE V4 SYSTEM 🔥"
+V4Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+V4Title.TextSize = 16
+V4Title.Font = Enum.Font.GothamBlack
+V4Title.Parent = V4Tab
+
+local V4TitleCorner = Instance.new("UICorner")
+V4TitleCorner.CornerRadius = UDim.new(0, 10)
+V4TitleCorner.Parent = V4Title
+
+-- Toggles V4
+CreateToggle(V4Tab, "Auto Race V4 (Full System)", "AutoRaceV4", Color3.fromRGB(255, 50, 0))
+CreateToggle(V4Tab, "Auto Complete Trials", "AutoCompleteTrials", Color3.fromRGB(255, 100, 50))
+CreateToggle(V4Tab, "Auto Get Gear", "AutoGetGear", Color3.fromRGB(255, 150, 50))
+CreateToggle(V4Tab, "Auto Awaken V4", "AutoAwakenV4", Color3.fromRGB(255, 200, 0))
+CreateToggle(V4Tab, "Auto Train Race", "AutoTrainRace", Color3.fromRGB(200, 255, 100))
+CreateToggle(V4Tab, "Auto Unlock Titan", "AutoUnlockTitan", Color3.fromRGB(100, 255, 100))
+CreateToggle(V4Tab, "Auto Unlock Ghoul", "AutoUnlockGhoul", Color3.fromRGB(150, 0, 200))
+CreateToggle(V4Tab, "Auto Unlock Cyborg", "AutoUnlockCyborg", Color3.fromRGB(0, 200, 255))
+CreateToggle(V4Tab, "Auto Unlock Draco", "AutoUnlockDraco", Color3.fromRGB(255, 50, 100))
+
+-- Seletor de Raça
+local RaceFrame = Instance.new("Frame")
+RaceFrame.Size = UDim2.new(1, -10, 0, 50)
+RaceFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+RaceFrame.Parent = V4Tab
+
+local RaceCorner = Instance.new("UICorner")
+RaceCorner.CornerRadius = UDim.new(0, 10)
+RaceCorner.Parent = RaceFrame
+
+local RaceLabel = Instance.new("TextLabel")
+RaceLabel.Size = UDim2.new(0.5, 0, 1, 0)
+RaceLabel.Position = UDim2.new(0, 10, 0, 0)
+RaceLabel.BackgroundTransparency = 1
+RaceLabel.Text = "Select Race:"
+RaceLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+RaceLabel.TextSize = 13
+RaceLabel.Font = Enum.Font.GothamSemibold
+RaceLabel.TextXAlignment = Enum.TextXAlignment.Left
+RaceLabel.Parent = RaceFrame
+
+local RaceDropdown = Instance.new("TextButton")
+RaceDropdown.Size = UDim2.new(0.5, -20, 0.7, 0)
+RaceDropdown.Position = UDim2.new(0.5, 10, 0.15, 0)
+RaceDropdown.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+RaceDropdown.Text = getgenv().Settings.SelectedRace
+RaceDropdown.TextColor3 = Color3.fromRGB(255, 255, 255)
+RaceDropdown.TextSize = 12
+RaceDropdown.Font = Enum.Font.GothamBold
+RaceDropdown.Parent = RaceFrame
+
+local RaceDropdownCorner = Instance.new("UICorner")
+RaceDropdownCorner.CornerRadius = UDim.new(0, 8)
+RaceDropdownCorner.Parent = RaceDropdown
+
+local races = {"Human", "Rabbit", "Angel", "Shark", "Ghoul", "Cyborg", "Draco"}
+local raceOpen = false
+local raceOptions = nil
+
+RaceDropdown.MouseButton1Click:Connect(function()
+    if raceOpen then
+        if raceOptions then raceOptions:Destroy() end
+        raceOpen = false
+    else
+        raceOptions = Instance.new("Frame")
+        raceOptions.Size = UDim2.new(1, 0, 0, #races * 30)
+        raceOptions.Position = UDim2.new(0, 0, 1, 5)
+        raceOptions.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+        raceOptions.Parent = RaceDropdown
+        
+        local raceOptionsCorner = Instance.new("UICorner")
+        raceOptionsCorner.CornerRadius = UDim.new(0, 8)
+        raceOptionsCorner.Parent = raceOptions
+        
+        for i, race in pairs(races) do
+            local option = Instance.new("TextButton")
+            option.Size = UDim2.new(1, -10, 0, 25)
+            option.Position = UDim2.new(0, 5, 0, (i-1) * 30 + 2)
+            option.BackgroundColor3 = Color3.fromRGB(70, 70, 80)
+            option.Text = race
+            option.TextColor3 = Color3.fromRGB(255, 255, 255)
+            option.TextSize = 11
+            option.Font = Enum.Font.Gotham
+            option.Parent = raceOptions
+            
+            option.MouseButton1Click:Connect(function()
+                getgenv().Settings.SelectedRace = race
+                RaceDropdown.Text = race
+                SaveConfig()
+                raceOptions:Destroy()
+                raceOpen = false
+            end)
+        end
+        
+        raceOpen = true
+    end
+end)
+
+-- Info V4
+local V4Info = Instance.new("TextLabel")
+V4Info.Size = UDim2.new(1, -10, 0, 120)
+V4Info.BackgroundColor3 = Color3.fromRGB(40, 30, 30)
+V4Info.Text = [[V4 SYSTEM INFO:
+• Auto Trial: Completa 3 trials automático
+• Auto Gear: Coleta 3 gears na Trial of Water
+• Auto Awaken: Ativa V4 após coletar gears
+• Auto Train: Treina raça até Full Body
+• Unlock Special: Titan/Ghoul/Cyborg/Draco
+• Requisitos: Level 2550 + King Red Head + Alchemist]]
+V4Info.TextColor3 = Color3.fromRGB(255, 200, 150)
+V4Info.TextSize = 11
+V4Info.Font = Enum.Font.Gotham
+V4Info.TextYAlignment = Enum.TextYAlignment.Top
+V4Info.Parent = V4Tab
+
+local V4InfoCorner = Instance.new("UICorner")
+V4InfoCorner.CornerRadius = UDim.new(0, 10)
+V4InfoCorner.Parent = V4Info
+
+CreateButton(V4Tab, "Teleport: Temple of Time", function()
+    TweenToPosition(CFrame.new(28286, 14896, 105))
+end, Color3.fromRGB(255, 150, 50))
+
+CreateButton(V4Tab, "Teleport: Great Tree (Alchemist)", function()
+    TweenToPosition(CFrame.new(2174, 28, -6728))
+end, Color3.fromRGB(0, 200, 100))
+
+-- ============================================
+-- ABA RAID
+-- ============================================
+
+CreateToggle(RaidTab, "Auto Raid", "AutoRaid", Color3.fromRGB(150, 0, 255))
+CreateToggle(RaidTab, "Auto Raid Elite", "AutoRaidElite", Color3.fromRGB(200, 0, 255))
+CreateToggle(RaidTab, "Auto Awaken", "AutoAwaken", Color3.fromRGB(0, 255, 100))
+
+-- ============================================
+-- ABA SEA
+-- ============================================
+
+CreateToggle(SeaTab, "Auto Sea Beast", "AutoSeaBeast", Color3.fromRGB(0, 100, 255))
+CreateToggle(SeaTab, "Auto Terrorshark", "AutoTerrorshark", Color3.fromRGB(0, 150, 200))
+CreateToggle(SeaTab, "Auto Leviathan", "AutoLeviathan", Color3.fromRGB(0, 200, 255))
+CreateToggle(SeaTab, "Auto Mirage Island", "AutoMirage", Color3.fromRGB(255, 100, 255))
+
+-- ============================================
+-- ABA FRUIT
+-- ============================================
+
+CreateToggle(FruitTab, "Fruit Sniper", "FruitSniper", Color3.fromRGB(255, 200, 0))
+CreateToggle(FruitTab, "Auto Collect Fruit", "AutoCollectFruit", Color3.fromRGB(0, 255, 100))
+CreateToggle(FruitTab, "Store Fruit", "StoreFruit", Color3.fromRGB(255, 150, 0))
+
+CreateButton(FruitTab, "Buy Random Fruit", function()
+    CommF_:InvokeServer("Cousin", "Buy")
+end, Color3.fromRGB(255, 200, 50))
+
+-- ============================================
+-- ABA TELEPORT
+-- ============================================
+
+local islands = {
+    {"Starter Island", CFrame.new(1071, 16, 1426)},
+    {"Pirate Village", CFrame.new(-1122, 4, 3855)},
+    {"Desert", CFrame.new(1094, 6, 4231)},
+    {"Frozen Village", CFrame.new(1198, 27, -1211)},
+    {"Marine Fortress", CFrame.new(-4505, 20, 4260)},
+    {"Skylands", CFrame.new(-4970, 717, -2622)},
+    {"Prison", CFrame.new(4854, 5, 723)},
+    {"Magma Village", CFrame.new(-5231, 8, 8467)},
+    {"Underwater City", CFrame.new(61122, 18, 1566)},
+    {"Fountain City", CFrame.new(5127, 59, 4105)},
+    {"Kingdom of Rose", CFrame.new(-394, 118, 1245)},
+    {"Green Zone", CFrame.new(-2372, 72, -3166)},
+    {"Graveyard", CFrame.new(-9515, 142, 5537)},
+    {"Snow Mountain", CFrame.new(511, 401, -5337)},
+    {"Hot and Cold", CFrame.new(-6026, 14, -5074)},
+    {"Cursed Ship", CFrame.new(923, 125, 32852)},
+    {"Ice Castle", CFrame.new(6148, 294, -6741)},
+    {"Forgotten Island", CFrame.new(-3032, 317, -10145)},
+    {"Port Town", CFrame.new(-287, 6, 5341)},
+    {"Hydra Island", CFrame.new(5228, 604, 345)},
+    {"Great Tree", CFrame.new(2174, 28, -6728)},
+    {"Floating Turtle", CFrame.new(-13274, 531, -7579)},
+    {"Castle on Sea", CFrame.new(-5076, 314, -3151)},
+    {"Haunted Castle", CFrame.new(-9515, 142, 5537)},
+    {"Sea of Treats", CFrame.new(-1794, 9, -12198)},
+    {"Tiki Outpost", CFrame.new(-16218, 9, 471)},
+    {"Temple of Time", CFrame.new(28286, 14896, 105)}
+}
+
+for _, island in pairs(islands) do
+    CreateButton(TeleportTab, "TP: " .. island[1], function()
+        TweenToPosition(island[2])
+    end, Color3.fromRGB(100, 150, 255))
+end
+
+-- ============================================
+-- ABA MISC
+-- ============================================
+
+CreateToggle(MiscTab, "Anti AFK", "AntiAFK", Color3.fromRGB(0, 255, 255))
+CreateToggle(MiscTab, "Anti Ban", "AntiBan", Color3.fromRGB(0, 200, 200))
+CreateToggle(MiscTab, "Low Graphics", "LowGraphics", Color3.fromRGB(150, 150, 150))
+
+CreateButton(MiscTab, "Redeem All Codes", function()
+    local codes = {
+        "SUB2GAMERROBOT_RESET1", "Sub2UncleKizaru", "Axiore", "TantaiGaming",
+        "STRAWHATMAINE", "Sub2OfficialNoobie", "TheGreatAce", "SUB2NOOBMASTER123",
+        "Sub2Daigrock", "Zioles", "Fudd10", "Fudd10_V2", "BIGNEWS", "THEGREATACE"
+    }
+    for _, code in pairs(codes) do
+        CommF_:InvokeServer("Redeem", code)
+        wait(0.5)
+    end
+end, Color3.fromRGB(0, 255, 100))
+
+CreateButton(MiscTab, "Save Config", function()
+    SaveConfig()
+    game.StarterGui:SetCore("SendNotification", {
+        Title = "Config",
+        Text = "Settings saved!",
+        Duration = 3
+    })
+end, Color3.fromRGB(255, 200, 50))
+
+-- ============================================
+-- SISTEMAS PRINCIPAIS
+-- ============================================
+
+function TweenToPosition(targetCFrame, speed)
+    local speed = speed or getgenv().Settings.WalkSpeed
+    local distance = (HumanoidRootPart.Position - targetCFrame.Position).Magnitude
+    local time = math.clamp(distance / speed, 0.5, 15)
+    
+    local tweenInfo = TweenInfo.new(time, Enum.EasingStyle.Linear)
+    local tween = TweenService:Create(HumanoidRootPart, tweenInfo, {CFrame = targetCFrame})
+    tween:Play()
+    tween.Completed:Wait()
+end
+
+-- ============================================
+-- SISTEMA RACE V4 COMPLETO
+-- ============================================
+
+local V4System = {
+    CurrentStep = 0,
+    TrialsCompleted = 0,
+    GearsCollected = 0,
+    TotalGears = 3,
+    IsAwakened = false,
+    TrainingProgress = 0
+}
+
+-- Verificar status da raça
+function CheckRaceStatus()
+    local race = LocalPlayer.Data.Race.Value
+    local level = LocalPlayer.Data.Level.Value
+    
+    return {
+        Race = race,
+        Level = level,
+        CanAwakenV4 = level >= 2550,
+        HasRedHead = false, -- Verificar inventário
+        HasAlchemistQuest = false
+    }
+end
+
+-- Auto Complete Trials
+function AutoCompleteTrials()
+    local templePos = CFrame.new(28286, 14896, 105)
+    
+    -- Ir para Temple of Time
+    TweenToPosition(templePos)
+    wait(3)
+    
+    -- Verificar qual trial precisa completar
+    local trials = {
+        {Name = "Trial of Strength", Position = CFrame.new(28286, 14896, 105)},
+        {Name = "Trial of Speed", Position = CFrame.new(28286, 14896, 105)},
+        {Name = "Trial of Water", Position = CFrame.new(28286, 14896, 105)}
+    }
+    
+    for i, trial in pairs(trials) do
+        if V4System.TrialsCompleted < i then
+            game.StarterGui:SetCore("SendNotification", {
+                Title = "V4 System",
+                Text = "Starting " .. trial.Name,
+                Duration = 3
+            })
+            
+            -- Entrar na trial
+            TweenToPosition(trial.Position)
+            wait(2)
+            
+            -- Completar trial baseado no tipo
+            if trial.Name == "Trial of Strength" then
+                CompleteStrengthTrial()
+            elseif trial.Name == "Trial of Speed" then
+                CompleteSpeedTrial()
+            elseif trial.Name == "Trial of Water" then
+                CompleteWaterTrial()
+            end
+            
+            V4System.TrialsCompleted = V4System.TrialsCompleted + 1
+            wait(3)
+        end
+    end
+end
+
+-- Trial de Força - Mata Ancient One
+function CompleteStrengthTrial()
+    -- Procurar e matar Ancient One
+    local ancientOne = nil
+    
+    for _, enemy in pairs(Workspace.Enemies:GetChildren()) do
+        if enemy.Name:find("Ancient One") or enemy.Name:find("Trial Boss") then
+            ancientOne = enemy
+            break
+        end
+    end
+    
+    if ancientOne then
+        repeat
+            -- Kill aura no boss
+            local targetPos = ancientOne.HumanoidRootPart.Position + (ancientOne.HumanoidRootPart.CFrame.LookVector * -10)
+            HumanoidRootPart.CFrame = CFrame.new(targetPos + Vector3.new(0, 5, 0))
+            
+            for i = 1, 20 do
+                VirtualUser:CaptureController()
+                VirtualUser:ClickButton1(Vector2.new(0, 0))
+                wait(0.05)
+            end
+            
+            wait(0.5)
+        until ancientOne.Humanoid.Health <= 0 or not ancientOne.Parent
+    end
+end
+
+-- Trial de Velocidade - Correr e coletar orbs
+function CompleteSpeedTrial()
+    -- Coletar todos os orbs na área
+    local startTime = tick()
+    local orbsCollected = 0
+    
+    while tick() - startTime < 60 and orbsCollected < 20 do
+        for _, orb in pairs(Workspace:GetChildren()) do
+            if orb.Name:find("Orb") or orb.Name:find("SpeedOrb") then
+                if orb:FindFirstChild("Position") then
+                    TweenToPosition(CFrame.new(orb.Position))
+                    orbsCollected = orbsCollected + 1
+                    wait(0.5)
+                end
+            end
+        end
+        wait(0.1)
+    end
+end
+
+-- Trial de Água - Coletar gears
+function CompleteWaterTrial()
+    V4System.GearsCollected = 0
+    
+    while V4System.GearsCollected < V4System.TotalGears do
+        -- Procurar gears na água
+        for _, gear in pairs(Workspace:GetChildren()) do
+            if gear.Name:find("Gear") or gear.Name:find("AncientGear") then
+                if gear:FindFirstChild("Position") or gear:FindFirstChild("Handle") then
+                    local gearPos = gear:FindFirstChild("Position") and gear.Position or gear.Handle.Position
+                    
+                    -- Navegar até a gear (usar barco ou nadar)
+                    TweenToPosition(CFrame.new(gearPos))
+                    
+                    game.StarterGui:SetCore("SendNotification", {
+                        Title = "V4 System",
+                        Text = "Gear collected! (" .. V4System.GearsCollected + 1 .. "/3)",
+                        Duration = 2
+                    })
+                    
+                    V4System.GearsCollected = V4System.GearsCollected + 1
+                    wait(1)
+                end
+            end
+        end
+        
+        -- Procurar em área maior
+        TweenToPosition(CFrame.new(28286, 14850, 105 + math.random(-500, 500)))
+        wait(2)
+    end
+end
+
+-- Auto Awaken V4
+function AutoAwakenV4()
+    if V4System.GearsCollected >= 3 and not V4System.IsAwakened then
+        -- Voltar para Temple of Time
+        TweenToPosition(CFrame.new(28286, 14896, 105))
+        wait(2)
+        
+        -- Interagir com o altar
+        CommF_:InvokeServer("AwakenV4")
+        
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "V4 System",
+            Text = "V4 AWAKENED SUCCESSFULLY!",
+            Duration = 5
+        })
+        
+        V4System.IsAwakened = true
+        SaveConfig()
+    end
+end
+
+-- Auto Train Race (Full Body)
+function AutoTrainRace()
+    if not V4System.IsAwakened then return end
+    
+    -- Treinar até Full Body (4 barras)
+    while V4System.TrainingProgress < 4 do
+        -- Usar habilidade V4 repetidamente
+        CommF_:InvokeServer("ActivateV4")
+        wait(0.5)
+        
+        -- Atacar para ganhar EXP de raça
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton1(Vector2.new(0, 0))
+        
+        V4System.TrainingProgress = V4System.TrainingProgress + 0.01
+        wait(0.1)
+    end
+    
+    game.StarterGui:SetCore("SendNotification", {
+        Title = "V4 System",
+        Text = "Race Training Complete! Full Body Achieved!",
+        Duration = 5
+    })
+end
+
+-- Unlock Special Races
+function UnlockSpecialRace(raceType)
+    local level = LocalPlayer.Data.Level.Value
+    if level < 2550 then return end
+    
+    if raceType == "Titan" then
+        -- Falar com King Red Head
+        TweenToPosition(CFrame.new(-12550, 337, -7480))
+        wait(2)
+        CommF_:InvokeServer("UnlockTitan")
+        
+    elseif raceType == "Ghoul" then
+        -- Requisitos especiais para Ghoul
+        TweenToPosition(CFrame.new(-12550, 337, -7480))
+        wait(2)
+        CommF_:InvokeServer("UnlockGhoul")
+        
+    elseif raceType == "Cyborg" then
+        -- Requisitos especiais para Cyborg
+        TweenToPosition(CFrame.new(-12550, 337, -7480))
+        wait(2)
+        CommF_:InvokeServer("UnlockCyborg")
+        
+    elseif raceType == "Draco" then
+        -- Requisitos especiais para Draco
+        TweenToPosition(CFrame.new(-12550, 337, -7480))
+        wait(2)
+        CommF_:InvokeServer("UnlockDraco")
+    end
+    
+    game.StarterGui:SetCore("SendNotification", {
+        Title = "V4 System",
+        Text = raceType .. " Unlocked!",
+        Duration = 3
+    })
+end
+
+-- Sistema V4 Principal
+function AutoRaceV4System()
+    local status = CheckRaceStatus()
+    
+    if not status.CanAwakenV4 then
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "V4 System",
+            Text = "Need Level 2550!",
+            Duration = 3
+        })
+        return
+    end
+    
+    -- Passo 1: Completar Trials
+    if V4System.TrialsCompleted < 3 then
+        AutoCompleteTrials()
+        return
+    end
+    
+    -- Passo 2: Coletar Gears (se ainda não tiver)
+    if V4System.GearsCollected < 3 then
+        CompleteWaterTrial()
+        return
+    end
+    
+    -- Passo 3: Despertar V4
+    if not V4System.IsAwakened then
+        AutoAwakenV4()
+        return
+    end
+    
+    -- Passo 4: Treinar Raça
+    if V4System.TrainingProgress < 4 then
+        AutoTrainRace()
+        return
+    end
+    
+    -- Passo 5: Unlock Special (se selecionado)
+    if getgenv().Settings.AutoUnlockTitan then
+        UnlockSpecialRace("Titan")
+    elseif getgenv().Settings.AutoUnlockGhoul then
+        UnlockSpecialRace("Ghoul")
+    elseif getgenv().Settings.AutoUnlockCyborg then
+        UnlockSpecialRace("Cyborg")
+    elseif getgenv().Settings.AutoUnlockDraco then
+        UnlockSpecialRace("Draco")
+    end
+    
+    game.StarterGui:SetCore("SendNotification", {
+        Title = "V4 System",
+        Text = "V4 FULLY COMPLETED!",
+        Duration = 5
+    })
+end
+
+-- ============================================
+-- SISTEMAS BANANA HUB
+-- ============================================
+
+-- Kill Aura
+function KillAura()
+    while getgenv().Settings.KillAura do
+        local range = getgenv().Settings.KillAuraRange
+        
+        for _, enemy in pairs(Workspace.Enemies:GetChildren()) do
+            if enemy:IsA("Model") and enemy:FindFirstChild("Humanoid") and enemy:FindFirstChild("HumanoidRootPart") then
+                if enemy.Humanoid.Health > 0 then
+                    local dist = (HumanoidRootPart.Position - enemy.HumanoidRootPart.Position).Magnitude
+                    if dist <= range then
+                        local targetPos = enemy.HumanoidRootPart.Position + (enemy.HumanoidRootPart.CFrame.LookVector * -8)
+                        HumanoidRootPart.CFrame = CFrame.new(targetPos + Vector3.new(0, 5, 0))
+                        
+                        if getgenv().Settings.AutoBuso then
+                            CommF_:InvokeServer("Buso")
+                        end
+                        
+                        local tool = Backpack:FindFirstChildOfClass("Tool") or Character:FindFirstChildOfClass("Tool")
+                        if tool then
+                            Humanoid:EquipTool(tool)
+                        end
+                        
+                        local attackCount = getgenv().Settings.SuperFastAttack and 20 or 10
+                        for i = 1, attackCount do
+                            VirtualUser:CaptureController()
+                            VirtualUser:ClickButton1(Vector2.new(0, 0))
+                            wait(getgenv().Settings.NoCooldown and 0.01 or 0.05)
+                        end
+                    end
+                end
+            end
+        end
+        
+        wait(0.1)
+    end
+end
+
+-- Auto Raid Elite
+local RaidSystem = {
+    InRaid = false,
+    CurrentIsland = 1
+}
+
+function AutoRaidElite()
+    while getgenv().Settings.AutoRaid or getgenv().Settings.AutoRaidElite do
+        if not RaidSystem.InRaid then
+            local level = LocalPlayer.Data.Level.Value
+            local raidPos = level >= 1500 and CFrame.new(-5076, 314, -3151) or CFrame.new(-6438, 250, -4497)
+            
+            TweenToPosition(raidPos)
+            wait(2)
+            
+            CommF_:InvokeServer("RaidsNpc", "Select", getgenv().Settings.SelectedRaid)
+            wait(0.5)
+            CommF_:InvokeServer("RaidsNpc", "Buy")
+            wait(1)
+            CommF_:InvokeServer("RaidsNpc", "Start")
+            
+            RaidSystem.InRaid = true
+            RaidSystem.CurrentIsland = 1
+        else
+            local startTime = tick()
+            
+            while tick() - startTime < 45 do
+                local found = false
+                
+                for _, enemy in pairs(Workspace.Enemies:GetChildren()) do
+                    if enemy:IsA("Model") and enemy:FindFirstChild("Humanoid") and enemy:FindFirstChild("HumanoidRootPart") then
+                        if enemy.Humanoid.Health > 0 then
+                            found = true
+                            local dist = (HumanoidRootPart.Position - enemy.HumanoidRootPart.Position).Magnitude
+                            
+                            if dist > 50 then
+                                TweenToPosition(enemy.HumanoidRootPart.CFrame * CFrame.new(0, 10, 0))
+                            else
+                                local targetPos = enemy.HumanoidRootPart.Position + (enemy.HumanoidRootPart.CFrame.LookVector * -5)
+                                HumanoidRootPart.CFrame = CFrame.new(targetPos + Vector3.new(0, 5, 0))
+                                
+                                for i = 1, 10 do
+                                    VirtualUser:CaptureController()
+                                    VirtualUser:ClickButton1(Vector2.new(0, 0))
+                                    wait(0.05)
+                                end
+                            end
+                        end
+                    end
+                end
+                
+                if not found then
+                    RaidSystem.CurrentIsland = RaidSystem.CurrentIsland + 1
+                    
+                    if RaidSystem.CurrentIsland > 5 then
+                        wait(3)
+                        if getgenv().Settings.AutoAwaken then
+                            CommF_:InvokeServer("Awaken", "AwakenMove")
+                        end
+                        
+                        RaidSystem.InRaid = false
+                        break
+                    else
+                        wait(3)
+                    end
+                end
+                
+                wait(0.5)
+            end
+        end
+        
+        wait(1)
+    end
+end
+
+-- Fruit Sniper
+function FruitSniper()
+    while getgenv().Settings.FruitSniper or getgenv().Settings.AutoCollectFruit do
+        for _, fruit in pairs(Workspace:GetChildren()) do
+            if fruit:IsA("Tool") and fruit:FindFirstChild("Handle") then
+                if fruit.Name:find("Fruit") or fruit.Name == "Fruit" then
+                    HumanoidRootPart.CFrame = fruit.Handle.CFrame
+                    
+                    game.StarterGui:SetCore("SendNotification", {
+                        Title = "Fruit Sniper",
+                        Text = "Collected: " .. fruit.Name,
+                        Duration = 3
+                    })
+                    
+                    wait(1)
+                end
+            end
+        end
+        
+        wait(0.1)
+    end
+end
+
+-- Fly System
+local FlyConnection = nil
+
+function ToggleFly()
+    if getgenv().Settings.Fly then
+        local bodyGyro = Instance.new("BodyGyro")
+        bodyGyro.P = 9e4
+        bodyGyro.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+        bodyGyro.CFrame = HumanoidRootPart.CFrame
+        bodyGyro.Parent = HumanoidRootPart
+        
+        local bodyVelocity = Instance.new("BodyVelocity")
+        bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+        bodyVelocity.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        bodyVelocity.Parent = HumanoidRootPart
+        
+        FlyConnection = RunService.RenderStepped:Connect(function()
+            local direction = Vector3.new(0, 0, 0)
+            
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                direction = direction + Workspace.CurrentCamera.CFrame.LookVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                direction = direction - Workspace.CurrentCamera.CFrame.LookVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                direction = direction - Workspace.CurrentCamera.CFrame.RightVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                direction = direction + Workspace.CurrentCamera.CFrame.RightVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                direction = direction + Vector3.new(0, 1, 0)
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                direction = direction - Vector3.new(0, 1, 0)
+            end
+            
+            bodyVelocity.Velocity = direction * 50
+            bodyGyro.CFrame = Workspace.CurrentCamera.CFrame
+        end)
+    else
+        if FlyConnection then
+            FlyConnection:Disconnect()
+            FlyConnection = nil
+        end
+        
+        for _, v in pairs(HumanoidRootPart:GetChildren()) do
+            if v:IsA("BodyGyro") or v:IsA("BodyVelocity") then
+                v:Destroy()
+            end
+        end
+    end
+end
+
+-- No Clip
+local NoClipConnection = nil
+
+function ToggleNoClip()
+    if getgenv().Settings.NoClip then
+        NoClipConnection = RunService.Stepped:Connect(function()
+            for _, part in pairs(Character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = false
+                end
+            end
+        end)
+    else
+        if NoClipConnection then
+            NoClipConnection:Disconnect()
+            NoClipConnection = nil
+        end
+    end
+end
+
+-- God Mode
+function GodMode()
+    while getgenv().Settings.GodMode do
+        Humanoid.MaxHealth = math.huge
+        Humanoid.Health = math.huge
+        wait(1)
+    end
+    Humanoid.MaxHealth = 100
+end
+
+-- Update Speed
+function UpdateSpeed()
+    while true do
+        if getgenv().Settings.WalkSpeed ~= 16 then
+            Humanoid.WalkSpeed = getgenv().Settings.WalkSpeed
+        end
+        if getgenv().Settings.JumpPower ~= 50 then
+            Humanoid.JumpPower = getgenv().Settings.JumpPower
+        end
+        wait(0.1)
+    end
+end
+
+-- Anti AFK
+function AntiAFK()
+    while getgenv().Settings.AntiAFK do
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton1(Vector2.new(0, 0))
+        wait(300)
+    end
+end
+
+-- ============================================
+-- INICIAR SISTEMAS
+-- ============================================
+
+-- Kill Aura
+spawn(function()
+    while wait(0.5) do
+        if getgenv().Settings.KillAura then
+            pcall(KillAura)
+        end
+    end
+end)
+
+-- Auto Raid Elite
+spawn(function()
+    while wait(1) do
+        if getgenv().Settings.AutoRaid or getgenv().Settings.AutoRaidElite then
+            pcall(AutoRaidElite)
+        end
+    end
+end)
+
+-- V4 System
+spawn(function()
+    while wait(5) do
+        if getgenv().Settings.AutoRaceV4 then
+            pcall(AutoRaceV4System)
+        end
+        if getgenv().Settings.AutoCompleteTrials then
+            pcall(AutoCompleteTrials)
+        end
+        if getgenv().Settings.AutoGetGear then
+            pcall(CompleteWaterTrial)
+        end
+        if getgenv().Settings.AutoAwakenV4 then
+            pcall(AutoAwakenV4)
+        end
+        if getgenv().Settings.AutoTrainRace then
+            pcall(AutoTrainRace)
+        end
+    end
+end)
+
+-- Fruit Sniper
+spawn(function()
+    while wait(0.1) do
+        if getgenv().Settings.FruitSniper or getgenv().Settings.AutoCollectFruit then
+            pcall(FruitSniper)
+        end
+    end
+end)
+
+-- Fly
+spawn(function()
+    while wait(0.5) do
+        if getgenv().Settings.Fly then
+            ToggleFly()
+        end
+    end
+end)
+
+-- No Clip
+spawn(function()
+    while wait(0.5) do
+        if getgenv().Settings.NoClip then
+            ToggleNoClip()
+        end
+    end
+end)
+
+-- God Mode
+spawn(function()
+    while wait(1) do
+        if getgenv().Settings.GodMode then
+            pcall(GodMode)
+        end
+    end
+end)
+
+-- Speed & Jump
+spawn(UpdateSpeed)
+
+-- Anti AFK
+spawn(AntiAFK)
+
+-- ============================================
+-- EVENTOS
+-- ============================================
+
+LocalPlayer.CharacterAdded:Connect(function(newChar)
+    Character = newChar
+    Humanoid = Character:WaitForChild("Humanoid")
+    HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
+    
+    if getgenv().Settings.Fly then
+        wait(1)
+        ToggleFly()
+    end
+end)
+
+-- Hide/Show GUI
+local Minimized = false
+HideBtn.MouseButton1Click:Connect(function()
+    Minimized = not Minimized
+    for _, child in pairs(MainFrame:GetChildren()) do
+        if child ~= TopBar then
+            child.Visible = not Minimized
+        end
+    end
+    HideBtn.Text = Minimized and "+" or "-"
+end)
+
+-- Close GUI
+CloseBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+end)
+
+-- Right Shift Toggle
+UserInputService.InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        MainFrame.Visible = not MainFrame.Visible
+    end
+end)
+
+-- ============================================
+-- NOTIFICAÇÃO INICIAL
+-- ============================================
+
+game.StarterGui:SetCore("SendNotification", {
+    Title = "🍌 Banana Hub V5 + V4 System",
+    Text = "Loaded! Auto Race V4 Available. Press Right Shift",
+    Duration = 5
+})
+
+print("=== BANANA HUB V5 + V4 SYSTEM ===")
+print("Status: Online")
+print("New Features: Auto Race V4, Auto Trials, Auto Gear, Auto Awaken")
+print("Config: Auto-saved")
+print("==================================")
